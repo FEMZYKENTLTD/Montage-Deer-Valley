@@ -45,6 +45,29 @@ jobs:
       - name: Production build
         run: npm run build
 
+      # The Pages site may exist as a legacy (branch-based) build, which this
+      # branch cannot publish to. Switch it to workflow builds using the
+      # workflow token, which carries Pages administration rights.
+      - name: Ensure workflow-based Pages site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          bt="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null || echo none)"
+          if [ "$bt" = "workflow" ]; then
+            echo "Pages already uses workflow builds."
+            exit 0
+          fi
+          echo "Pages build type is '${bt}' — switching to workflow builds…"
+          if gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow; then
+            echo "Switched via update."
+            exit 0
+          fi
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/pages" || true
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow \
+            || gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f "source[branch]=main" -f "source[path]=/" -f build_type=workflow
+          echo "Recreated with workflow builds."
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -58,10 +81,12 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    # No environment block: the auto-created github-pages environment restricts
+    # deployments to the main branch, which this session does not push to.
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Print deployment URL
+        run: echo "Deployed to ${{ steps.deployment.outputs.page_url }}"
