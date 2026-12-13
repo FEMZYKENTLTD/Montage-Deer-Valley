@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://femzykentltd.github.io/Montage-Deer-Valley/sitemap.xml
+Sitemap: https://montage-deer-valley.vercel.app/sitemap.xml

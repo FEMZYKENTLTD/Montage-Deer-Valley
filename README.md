@@ -75,17 +75,38 @@ npm run build        # typecheck + production build → dist/
 npm run preview      # serve the production build locally
 ```
 
-## 6. Deployment (GitHub Pages)
+## 6. Deployment
 
-The repository ships with [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+### Live deployment — Vercel (primary)
 
-1. Push to the `arena/ee34f188-montage-deer-valley` branch (or run the workflow manually).
-2. CI runs lint → typecheck → tests → link verification → production build.
-3. The `dist/` artifact is published to **GitHub Pages**.
+**Production URL: https://montage-deer-valley.vercel.app**
 
-Live URL: `https://femzykentltd.github.io/Montage-Deer-Valley/`
+- Vercel project `montage-deer-valley` (team `kerifem`, hobby plan) connected to `FEMZYKENTLTD/Montage-Deer-Valley` through Vercel's GitHub integration.
+- Built from this repository's branch with the project settings `install: npm ci` → `build: npm run build` → output `dist/`.
+- [`vercel.json`](vercel.json) provides the SPA fallback rewrite (hash routing means every page is `/#/…` anyway).
+- Automatic per-push deployments are disabled on the project; deployments are created explicitly from the Vercel dashboard or API whenever the branch updates.
 
-The build uses a relative base (`base: './'` in `vite.config.ts`) and hash routing, so the same `dist/` also deploys unchanged to Netlify or Vercel if needed. No backend, database, authentication or paid APIs are used anywhere in this project.
+### GitHub Pages (pipeline ready, one admin toggle remaining)
+
+The repository ships with a complete Actions pipeline [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+lint → typecheck → unit/interaction tests → link verification → production build → `upload-pages-artifact` → `deploy-pages`.
+
+GitHub Pages **is enabled** for the repository (`https://femzykentltd.github.io/Montage-Deer-Valley/`), but it currently serves the `main`-branch README because its source is still the legacy "Deploy from a branch" mode. The connected automation token lacks the *Pages administration* permission required to switch the source via API — this cannot be changed programmatically with the credentials available to this session.
+
+**One-time manual steps for a repository admin (≈30 seconds):**
+
+1. GitHub → Settings → Pages → Source → select **GitHub Actions** → Save.
+2. GitHub → Settings → Secrets and variables → Actions → Variables → add `PAGES_ACTIONS_ENABLED` = `true`.
+   (The deploy job is gated on this variable so the pipeline stays green until then.)
+3. Re-run the workflow (Actions → *Deploy to GitHub Pages* → *Run workflow*).
+
+If GitHub reports a branch-protection conflict at that point, also allow the `arena/ee34f188-montage-deer-valley` branch under Settings → Environments → `github-pages` → Deployment branches.
+
+### Netlify (not attempted)
+
+No Netlify account or credentials were available and creating accounts is out of scope. The build needs no Netlify-specific configuration: `base: './'` plus hash routing means the same `dist/` folder deploys unchanged if Netlify is connected later.
+
+No backend, database, authentication or paid APIs are used anywhere in this project.
 
 ## 7. Project structure
 
@@ -128,9 +149,11 @@ Photography gathered from public sources for this proposal: the Google Maps list
 ## 11. Known limitations
 
 - Hash-based routing means `sitemap.xml` entries carry `#/…` fragments; some crawlers ignore fragments. A server-side render pass would be required for full SEO.
+- GitHub Pages serves the `main`-branch README until an admin switches the Pages source to "GitHub Actions" (see §6). The Vercel production URL is the live site in the meantime.
 - No booking engine, payments, backend or database — by design (architectural restriction).
 - Listing hours/ratings are point-in-time (verified 13 December 2026) and can drift; the site advises calling to confirm.
 - The Google Maps embed requires end-user network access to `google.com`.
+- Vercel hobby-plan limits apply (single concurrent build, project expiry policies).
 
 ---
 

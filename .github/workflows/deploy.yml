@@ -58,10 +58,14 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    # deploy-pages requires a job environment (OIDC environment claim), but the
-    # auto-created github-pages environment restricts deployments to main, a
-    # branch this session never pushes to. A policy-free environment name
-    # satisfies the requirement without the branch restriction.
+    # Skipped until an admin completes the one-time GitHub Pages switch:
+    #   Settings → Pages → Source → "GitHub Actions"
+    # then set repository variable PAGES_ACTIONS_ENABLED = true.
+    # (The connected token cannot change Pages settings; see README §6.)
+    if: ${{ vars.PAGES_ACTIONS_ENABLED == 'true' }}
+    # deploy-pages requires a job environment (OIDC environment claim). This
+    # policy-free environment name satisfies that requirement without the
+    # main-only branch restriction of the auto-created github-pages env.
     environment:
       name: pages-deploy
     steps:

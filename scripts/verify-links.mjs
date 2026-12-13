@@ -146,7 +146,7 @@ for (const m of indexHtml.matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) {
 
 // robots.txt must point at a live sitemap location
 const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8')
-if (/Sitemap: https:\/\/femzykentltd\.github\.io\/Montage-Deer-Valley\/sitemap\.xml/.test(robots))
+if (/Sitemap: https:\/\/montage-deer-valley\.vercel\.app\/sitemap\.xml/.test(robots))
   ok('robots.txt sitemap URL')
 else fail('robots.txt sitemap URL incorrect')
 
