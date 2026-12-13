@@ -16,7 +16,9 @@ if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) => ({
-      matches: false,
+      // Report reduced-motion as active so components skip exit animations;
+      // jsdom in CI does not reliably tick requestAnimationFrame.
+      matches: query.includes('prefers-reduced-motion'),
       media: query,
       onchange: null,
       addListener: vi.fn(),

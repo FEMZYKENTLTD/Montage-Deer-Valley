@@ -77,10 +77,15 @@ describe('navigation', () => {
     expect(within(dialog).getByRole('link', { name: /stay/i })).toBeTruthy()
 
     fireEvent.click(within(dialog).getByRole('link', { name: /stay/i }))
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1, name: /rooms made for firelight/i })).toBeTruthy(),
+    await waitFor(
+      () =>
+        expect(screen.getByRole('heading', { level: 1, name: /rooms made for firelight/i })).toBeTruthy(),
+      { timeout: 8000, interval: 50 },
     )
-    expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+      timeout: 8000,
+      interval: 50,
+    })
   })
 
   it('closes the mobile menu with the Escape key', async () => {

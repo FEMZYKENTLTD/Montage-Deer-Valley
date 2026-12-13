@@ -141,8 +141,8 @@ export function Header() {
             className="fixed inset-0 z-50 bg-ink lg:hidden"
             initial={reduce ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            {...(reduce ? {} : { exit: { opacity: 0 } })}
+            transition={reduce ? { duration: 0 } : { duration: 0.3 }}
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
