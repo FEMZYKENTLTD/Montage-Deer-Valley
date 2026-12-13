@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Montage Deer Valley">
+  <rect width="64" height="64" rx="14" fill="#12211b" />
+  <path
+    d="M11 45 L25 19 L33.5 33.5 L39.5 23 L53 45 Z"
+    fill="none"
+    stroke="#f3ede1"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+  <circle cx="45.5" cy="15.5" r="3" fill="#c97c3f" />
+  <path d="M11 51 H53" stroke="#3e6b57" stroke-width="2.4" stroke-linecap="round" />
+</svg>
