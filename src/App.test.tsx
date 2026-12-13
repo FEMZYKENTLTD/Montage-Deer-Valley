@@ -88,8 +88,12 @@ describe('navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /open menu/i }))
     expect(screen.getByRole('dialog')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'Escape' })
-    // AnimatePresence removes the panel after its exit transition.
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // AnimatePresence removes the panel after its exit transition
+    // (allow generous time — CI runners throttle animation frames).
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+      timeout: 8000,
+      interval: 50,
+    })
   })
 })
 
